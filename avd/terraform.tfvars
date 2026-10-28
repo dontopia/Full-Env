@@ -1,8 +1,8 @@
 subscription_id = "00000000-0000-0000-0000-000000000000" # replace with your subscription ID
 
 workload    = "avd"
-location    = "eastus2"
-dr_location = "centralus"
+location    = "uksouth"
+dr_location = "ukwest"
 instance    = "001"
 
 tags = {
@@ -19,14 +19,38 @@ landing_zone_state_config = {
 # Null inherits the DNS servers configured in the landing zone.
 dns_servers = null
 
-avd_vnet = {
-  address_space = ["10.30.0.0/16"]
-  subnets = {
-    session-hosts = {
-      address_prefixes = ["10.30.0.0/22"]
+avd_vnets = {
+  prod = {
+    address_space = ["10.30.0.0/16"]
+    subnets = {
+      session-hosts = {
+        address_prefixes = ["10.30.0.0/22"]
+      }
+      private-endpoints = {
+        address_prefixes = ["10.30.4.0/24"]
+      }
     }
-    private-endpoints = {
-      address_prefixes = ["10.30.4.0/24"]
+  }
+  test = {
+    address_space = ["10.31.0.0/16"]
+    subnets = {
+      session-hosts = {
+        address_prefixes = ["10.31.0.0/22"]
+      }
+      private-endpoints = {
+        address_prefixes = ["10.31.4.0/24"]
+      }
+    }
+  }
+  dr = {
+    address_space = ["10.32.0.0/16"]
+    subnets = {
+      session-hosts = {
+        address_prefixes = ["10.32.0.0/22"]
+      }
+      private-endpoints = {
+        address_prefixes = ["10.32.4.0/24"]
+      }
     }
   }
 }
@@ -56,6 +80,7 @@ host_pools = {
     type                     = "Pooled"
     load_balancer_type       = "BreadthFirst"
     maximum_sessions_allowed = 10
+    fslogix_replication_type = "LRS" # UK West has no availability zones, so ZRS is unavailable
     user_object_ids          = []
   }
 }

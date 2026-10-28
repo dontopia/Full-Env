@@ -2,7 +2,7 @@ subscription_id = "00000000-0000-0000-0000-000000000000" # replace with your sub
 
 workload    = "lz"
 environment = "prod"
-location    = "eastus2"
+location    = "uksouth"
 instance    = "001"
 
 tags = {

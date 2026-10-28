@@ -3,34 +3,8 @@ locals {
 
   # Microsoft CAF region abbreviations (https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-abbreviations)
   region_short_names = {
-    eastus             = "eus"
-    eastus2            = "eus2"
-    westus             = "wus"
-    westus2            = "wus2"
-    westus3            = "wus3"
-    centralus          = "cus"
-    northcentralus     = "ncus"
-    southcentralus     = "scus"
-    westcentralus      = "wcus"
-    canadacentral      = "cac"
-    canadaeast         = "cae"
-    northeurope        = "neu"
-    westeurope         = "weu"
-    uksouth            = "uks"
-    ukwest             = "ukw"
-    francecentral      = "frc"
-    germanywestcentral = "gwc"
-    swedencentral      = "sec"
-    switzerlandnorth   = "szn"
-    australiaeast      = "ae"
-    australiasoutheast = "ase"
-    southeastasia      = "sea"
-    eastasia           = "ea"
-    japaneast          = "jpe"
-    japanwest          = "jpw"
-    centralindia       = "inc"
-    southindia         = "ins"
-    brazilsouth        = "brs"
+    uksouth = "uks"
+    ukwest  = "ukw"
   }
 
   location_short = lookup(local.region_short_names, var.location, var.location)
@@ -56,10 +30,22 @@ locals {
 
   shared_suffix = "shared-${local.location_short}-${var.instance}"
 
+  # Per-environment RGs (prod/test/dr) hold the AVD control plane; networking,
+  # images and FSLogix profiles each get their own shared RG.
   resource_groups = merge(
     {
-      shared = {
-        name        = "rg-${var.workload}-${local.shared_suffix}"
+      network = {
+        name        = "rg-${var.workload}-network-${local.shared_suffix}"
+        location    = var.location
+        environment = "shared"
+      }
+      images = {
+        name        = "rg-${var.workload}-images-${local.shared_suffix}"
+        location    = var.location
+        environment = "shared"
+      }
+      profiles = {
+        name        = "rg-${var.workload}-profiles-${local.shared_suffix}"
         location    = var.location
         environment = "shared"
       }
@@ -83,28 +69,36 @@ locals {
   # -------------------------------------------------------------------------
   # Shared resources
   # -------------------------------------------------------------------------
-  vnet_name = "vnet-${var.workload}-${local.shared_suffix}"
-
   dns_servers = coalesce(var.dns_servers, local.lz.dns_servers)
 
-  subnets = {
-    for k, s in var.avd_vnet.subnets : k => {
-      name              = "snet-${k}-${var.workload}-${local.shared_suffix}"
-      nsg_name          = "nsg-${k}-${var.workload}-${local.shared_suffix}"
-      address_prefixes  = s.address_prefixes
-      service_endpoints = k == "session-hosts" ? distinct(concat(s.service_endpoints, ["Microsoft.Storage"])) : s.service_endpoints
-      associate_nsg     = s.associate_nsg
+  # One spoke vnet per environment (prod / test / dr), each peered to the hub.
+  vnet_names = { for env in keys(var.avd_vnets) : env => "vnet-${var.workload}-${local.env_suffix[env]}" }
+
+  # Subnets keyed "<env>/<subnet>"
+  subnets = merge([
+    for env, v in var.avd_vnets : {
+      for k, s in v.subnets : "${env}/${k}" => {
+        env               = env
+        name              = "snet-${k}-${var.workload}-${local.env_suffix[env]}"
+        nsg_name          = "nsg-${k}-${var.workload}-${local.env_suffix[env]}"
+        address_prefixes  = s.address_prefixes
+        service_endpoints = k == "session-hosts" ? distinct(concat(s.service_endpoints, ["Microsoft.Storage"])) : s.service_endpoints
+        associate_nsg     = s.associate_nsg
+      }
     }
-  }
+  ]...)
 
   nsg_subnets = { for k, s in local.subnets : k => s if s.associate_nsg }
 
-  hub_peering_name = "peer-${local.lz.hub_vnet_name}-to-${local.vnet_name}"
-  avd_peering_name = "peer-${local.vnet_name}-to-${local.lz.hub_vnet_name}"
+  hub_peering_names = { for env, name in local.vnet_names : env => "peer-${local.lz.hub_vnet_name}-to-${name}" }
+  avd_peering_names = { for env, name in local.vnet_names : env => "peer-${name}-to-${local.lz.hub_vnet_name}" }
 
   # Azure Compute Gallery names allow only alphanumerics, underscores and periods.
   compute_gallery_name = "gal_${var.workload}_${replace(local.shared_suffix, "-", "_")}"
 
   # Storage account names are global, 3-24 lowercase alphanumerics.
-  fslogix_storage_account_name = "st${var.workload}fslx${local.location_short}${random_string.storage_suffix.result}"
+  fslogix_storage_account_names = {
+    for k in keys(var.host_pools) :
+    k => "st${var.workload}fslx${k}${lookup(local.region_short_names, local.env_location[k], local.env_location[k])}${random_string.storage_suffix.result}"
+  }
 }

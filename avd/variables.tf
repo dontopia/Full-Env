@@ -17,13 +17,13 @@ variable "workload" {
 variable "location" {
   description = "Primary Azure region (prod, test, shared resources and the AVD vnet)."
   type        = string
-  default     = "eastus2"
+  default     = "uksouth"
 }
 
 variable "dr_location" {
   description = "Azure region for DR resources."
   type        = string
-  default     = "centralus"
+  default     = "ukwest"
 }
 
 variable "instance" {
@@ -64,20 +64,25 @@ variable "dns_servers" {
 # ---------------------------------------------------------------------------
 # Networking
 # ---------------------------------------------------------------------------
-variable "avd_vnet" {
-  description = "AVD spoke virtual network peered to the landing zone hub. Must contain a 'session-hosts' subnet."
-  type = object({
+variable "avd_vnets" {
+  description = "AVD spoke virtual networks keyed by environment (prod, test, dr), each peered to the landing zone hub. Address spaces must not overlap. Each must contain a 'session-hosts' subnet."
+  type = map(object({
     address_space = list(string)
     subnets = map(object({
       address_prefixes  = list(string)
       associate_nsg     = optional(bool, true)
       service_endpoints = optional(list(string), [])
     }))
-  })
+  }))
 
   validation {
-    condition     = contains(keys(var.avd_vnet.subnets), "session-hosts")
-    error_message = "avd_vnet.subnets must contain a 'session-hosts' subnet."
+    condition     = toset(keys(var.avd_vnets)) == toset(["prod", "test", "dr"])
+    error_message = "avd_vnets must contain exactly the keys prod, test and dr."
+  }
+
+  validation {
+    condition     = alltrue([for k, v in var.avd_vnets : contains(keys(v.subnets), "session-hosts")])
+    error_message = "Every avd_vnets entry must contain a 'session-hosts' subnet."
   }
 }
 
@@ -105,6 +110,7 @@ variable "host_pools" {
     custom_rdp_properties            = optional(string, "audiocapturemode:i:1;audiomode:i:0;")
     public_network_access            = optional(string, "Enabled")
     scaling_plan_enabled             = optional(bool, false)
+    fslogix_replication_type         = optional(string)
     user_object_ids                  = optional(list(string), [])
   }))
 
@@ -169,7 +175,7 @@ variable "compute_gallery_description" {
 # FSLogix profile storage
 # ---------------------------------------------------------------------------
 variable "fslogix_storage_replication_type" {
-  description = "Replication type of the Standard FSLogix storage account (LRS, ZRS, GRS, ...)."
+  description = "Default replication type of the Standard FSLogix storage accounts (LRS, ZRS, GRS, ...). Override per environment with host_pools.<env>.fslogix_replication_type (for example LRS in regions without availability zones such as ukwest)."
   type        = string
   default     = "ZRS"
 }

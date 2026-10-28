@@ -1,21 +1,21 @@
 output "resource_group_names" {
-  description = "AVD resource group names keyed by environment (shared, prod, test, dr)."
+  description = "AVD resource group names keyed by purpose (prod, test, dr, network, images, profiles)."
   value       = { for k, v in azurerm_resource_group.this : k => v.name }
 }
 
-output "avd_vnet_id" {
-  description = "AVD spoke virtual network ID."
-  value       = azurerm_virtual_network.avd.id
+output "avd_vnet_ids" {
+  description = "AVD spoke virtual network IDs keyed by environment."
+  value       = { for k, v in azurerm_virtual_network.avd : k => v.id }
 }
 
 output "avd_subnet_ids" {
-  description = "AVD subnet IDs keyed by purpose."
+  description = "AVD subnet IDs keyed by <environment>/<subnet>."
   value       = { for k, v in azurerm_subnet.avd : k => v.id }
 }
 
-output "session_host_subnet_id" {
-  description = "Subnet ID to place session hosts in."
-  value       = azurerm_subnet.avd["session-hosts"].id
+output "session_host_subnet_ids" {
+  description = "Subnet IDs to place session hosts in, keyed by environment."
+  value       = { for env in keys(var.avd_vnets) : env => azurerm_subnet.avd["${env}/session-hosts"].id }
 }
 
 output "host_pool_ids" {
@@ -53,21 +53,21 @@ output "compute_gallery_name" {
   value       = azurerm_shared_image_gallery.this.name
 }
 
-output "fslogix_storage_account_id" {
-  description = "FSLogix storage account ID."
-  value       = azurerm_storage_account.fslogix.id
+output "fslogix_storage_account_ids" {
+  description = "FSLogix storage account IDs keyed by environment."
+  value       = { for k, v in azurerm_storage_account.fslogix : k => v.id }
 }
 
-output "fslogix_storage_account_name" {
-  description = "FSLogix storage account name."
-  value       = azurerm_storage_account.fslogix.name
+output "fslogix_storage_account_names" {
+  description = "FSLogix storage account names keyed by environment."
+  value       = { for k, v in azurerm_storage_account.fslogix : k => v.name }
 }
 
 output "fslogix_profile_share_paths" {
   description = "UNC paths of the FSLogix profile shares keyed by environment (use as VHDLocations)."
   value = {
     for k, v in azurerm_storage_share.fslogix :
-    k => "\\\\${azurerm_storage_account.fslogix.name}.file.core.windows.net\\${v.name}"
+    k => "\\\\${azurerm_storage_account.fslogix[k].name}.file.core.windows.net\\${v.name}"
   }
 }
 

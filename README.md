@@ -5,7 +5,7 @@ Two independently deployable modules using `azurerm ~> 5.11`:
 | Folder | Contents |
 |---|---|
 | `landing-zone/` | Resource groups, hub / management / identity vnets (management and identity peered to the hub), NSGs, Key Vault holding the VM local admin username/password. |
-| `avd/` | Prod/test/DR resource groups, host pools, workspaces, desktop app groups, AVD spoke vnet peered to the hub, Azure Compute Gallery, Standard FSLogix storage account with a file share per environment, and a scaling plan for prod. |
+| `avd/` | Separate resource groups for prod, test and DR (host pools, workspaces, desktop app groups, scaling plan), networking (a separate spoke vnet per prod/test/DR peered to the hub, NSGs), images (Azure Compute Gallery) and profiles (a Standard FSLogix storage account and file share per environment, DR in UK West). |
 
 Each folder contains `providers.tf`, `variables.tf`, `locals.tf`, `terraform.tfvars`, `outputs.tf`, `resource-groups.tf`, `networking.tf` and `main.tf` (plus `avd.tf` and `data.tf` in `avd/`).
 

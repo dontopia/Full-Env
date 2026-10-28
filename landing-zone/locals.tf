@@ -1,34 +1,8 @@
 locals {
   # Microsoft CAF region abbreviations (https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-abbreviations)
   region_short_names = {
-    eastus             = "eus"
-    eastus2            = "eus2"
-    westus             = "wus"
-    westus2            = "wus2"
-    westus3            = "wus3"
-    centralus          = "cus"
-    northcentralus     = "ncus"
-    southcentralus     = "scus"
-    westcentralus      = "wcus"
-    canadacentral      = "cac"
-    canadaeast         = "cae"
-    northeurope        = "neu"
-    westeurope         = "weu"
-    uksouth            = "uks"
-    ukwest             = "ukw"
-    francecentral      = "frc"
-    germanywestcentral = "gwc"
-    swedencentral      = "sec"
-    switzerlandnorth   = "szn"
-    australiaeast      = "ae"
-    australiasoutheast = "ase"
-    southeastasia      = "sea"
-    eastasia           = "ea"
-    japaneast          = "jpe"
-    japanwest          = "jpw"
-    centralindia       = "inc"
-    southindia         = "ins"
-    brazilsouth        = "brs"
+    uksouth = "uks"
+    ukwest  = "ukw"
   }
 
   location_short = lookup(local.region_short_names, var.location, var.location)

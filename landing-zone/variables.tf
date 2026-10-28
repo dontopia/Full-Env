@@ -28,7 +28,7 @@ variable "environment" {
 variable "location" {
   description = "Azure region for all landing zone resources."
   type        = string
-  default     = "eastus2"
+  default     = "uksouth"
 }
 
 variable "instance" {
