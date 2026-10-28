@@ -1,7 +1,14 @@
 # ---------------------------------------------------------------------------
 # AVD control plane: host pools, desktop application groups, workspaces
 # ---------------------------------------------------------------------------
-resource "azurerm_virtual_desktop_host_pool" "this" {
+
+# Preserves existing state after the rename from "this" to "HostPools".
+moved {
+  from = azurerm_virtual_desktop_host_pool.this
+  to   = azurerm_virtual_desktop_host_pool.HostPools
+}
+
+resource "azurerm_virtual_desktop_host_pool" "HostPools" {
   for_each = var.host_pools
 
   name                = local.host_pool_names[each.key]
@@ -32,7 +39,7 @@ resource "azurerm_virtual_desktop_application_group" "desktop" {
   resource_group_name = azurerm_resource_group.this[each.key].name
 
   type          = "Desktop"
-  host_pool_id  = azurerm_virtual_desktop_host_pool.this[each.key].id
+  host_pool_id  = azurerm_virtual_desktop_host_pool.HostPools[each.key].id
   friendly_name = upper("${var.workload} ${each.key} desktop")
   description   = "${upper(each.key)} desktop application group"
 
@@ -112,7 +119,7 @@ resource "azurerm_virtual_desktop_scaling_plan" "this" {
   }
 
   host_pool {
-    hostpool_id          = azurerm_virtual_desktop_host_pool.this[each.key].id
+    hostpool_id          = azurerm_virtual_desktop_host_pool.HostPools[each.key].id
     scaling_plan_enabled = true
   }
 

@@ -20,12 +20,12 @@ output "session_host_subnet_ids" {
 
 output "host_pool_ids" {
   description = "Host pool IDs keyed by environment."
-  value       = { for k, v in azurerm_virtual_desktop_host_pool.this : k => v.id }
+  value       = { for k, v in azurerm_virtual_desktop_host_pool.HostPools : k => v.id }
 }
 
 output "host_pool_names" {
   description = "Host pool names keyed by environment."
-  value       = { for k, v in azurerm_virtual_desktop_host_pool.this : k => v.name }
+  value       = { for k, v in azurerm_virtual_desktop_host_pool.HostPools : k => v.name }
 }
 
 output "workspace_ids" {
