@@ -17,37 +17,39 @@ landing_zone_state_config = {
 # Null inherits the DNS servers configured in the landing zone.
 dns_servers = null
 
+# Main address space: 10.15.0.0/16 (see landing-zone/terraform.tfvars). The AVD vnets use the /20 blocks
+# 10.15.48.0/20 (prod), 10.15.64.0/20 (test) and 10.15.80.0/20 (dr).
 avd_vnets = {
   prod = {
-    address_space = ["10.15.0.0/16"]
+    address_space = ["10.15.48.0/20"]
     subnets = {
       session-hosts = {
-        address_prefixes = ["10.15.0.0/22"]
+        address_prefixes = ["10.15.48.0/22"]
       }
       private-endpoints = {
-        address_prefixes = ["10.15.4.0/24"]
+        address_prefixes = ["10.15.52.0/24"]
       }
     }
   }
   test = {
-    address_space = ["10.16.0.0/16"]
+    address_space = ["10.15.64.0/20"]
     subnets = {
       session-hosts = {
-        address_prefixes = ["10.16.0.0/22"]
+        address_prefixes = ["10.15.64.0/22"]
       }
       private-endpoints = {
-        address_prefixes = ["10.16.4.0/24"]
+        address_prefixes = ["10.15.68.0/24"]
       }
     }
   }
   dr = {
-    address_space = ["10.17.0.0/16"]
+    address_space = ["10.15.80.0/20"]
     subnets = {
       session-hosts = {
-        address_prefixes = ["10.17.0.0/22"]
+        address_prefixes = ["10.15.80.0/22"]
       }
       private-endpoints = {
-        address_prefixes = ["10.17.4.0/24"]
+        address_prefixes = ["10.15.84.0/24"]
       }
     }
   }
