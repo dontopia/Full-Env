@@ -1,5 +1,49 @@
 # Azure Landing Zone + AVD (Terraform)
 
+## Updating the GitHub repo (git add, commit, push)
+
+Run these from the repo root (`H:\Git_repos\Full-Env`), in order:
+
+1. Check which files changed:
+
+   ```powershell
+   git status
+   ```
+
+2. Stage the changes (`.` stages everything, or name specific files):
+
+   ```powershell
+   git add .
+   # or: git add avd/terraform.tfvars README.md
+   ```
+
+3. Commit the staged changes with a message:
+
+   ```powershell
+   git commit -m "Describe what you changed"
+   ```
+
+4. Push the commit to GitHub:
+
+   ```powershell
+   git push
+   ```
+
+If the push is rejected because GitHub has newer changes, run `git pull` (see below) and then `git push` again.
+
+## Pulling updates from GitHub (git pull)
+
+Use this to download and merge any changes made on GitHub into your local copy:
+
+1. Commit or stash any local changes first (`git status` should be clean).
+2. Pull the latest changes:
+
+   ```powershell
+   git pull
+   ```
+
+3. If Git reports merge conflicts, open the listed files, resolve the conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`), then run `git add <file>` and `git commit` to finish the merge.
+
 Two independently deployable modules using `azurerm ~> 5.11`:
 
 | Folder | Contents |
