@@ -50,7 +50,7 @@ variable "dns_servers" {
 }
 
 variable "hub_vnet" {
-  description = "Hub virtual network. Subnets are keyed by purpose; reserved names (GatewaySubnet, AzureFirewallSubnet, AzureBastionSubnet) are used as-is."
+  description = "Hub virtual network. Subnets are keyed by purpose; reserved names (GatewaySubnet, AzureFirewallSubnet) are used as-is."
   type = object({
     address_space = list(string)
     subnets = map(object({

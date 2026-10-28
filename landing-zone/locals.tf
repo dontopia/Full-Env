@@ -35,7 +35,6 @@ locals {
     "GatewaySubnet",
     "AzureFirewallSubnet",
     "AzureFirewallManagementSubnet",
-    "AzureBastionSubnet",
     "RouteServerSubnet",
   ]
 

@@ -18,7 +18,6 @@ hub_vnet = {
   subnets = {
     GatewaySubnet       = { address_prefixes = ["10.0.0.0/27"] }
     AzureFirewallSubnet = { address_prefixes = ["10.0.1.0/26"] }
-    AzureBastionSubnet  = { address_prefixes = ["10.0.2.0/26"] }
     shared-services     = { address_prefixes = ["10.0.3.0/24"] }
   }
 }
