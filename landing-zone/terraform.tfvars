@@ -5,10 +5,8 @@ environment = "prod"
 location    = "uksouth"
 instance    = "001"
 
-tags = {
-  owner       = "platform-team"
-  cost_center = "it-infrastructure"
-}
+# Extra tags merged with the CAF tags (Environment, Owner, Criticality, Application) set in locals.tf.
+tags = {}
 
 # Point at the domain controllers once they are deployed in the identity vnet.
 dns_servers = []

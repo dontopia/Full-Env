@@ -5,10 +5,8 @@ location    = "uksouth"
 dr_location = "ukwest"
 instance    = "001"
 
-tags = {
-  owner       = "platform-team"
-  cost_center = "it-infrastructure"
-}
+# Extra tags merged with the CAF tags (Environment, Owner, Criticality, Application) set in locals.tf.
+tags = {}
 
 # Where to read the landing-zone outputs from (local state by default).
 landing_zone_state_backend = "local"

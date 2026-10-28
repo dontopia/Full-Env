@@ -3,5 +3,5 @@ resource "azurerm_resource_group" "this" {
 
   name     = each.value.name
   location = each.value.location
-  tags     = merge(local.tags, { environment = each.value.environment })
+  tags     = merge(local.tags, { Environment = local.environment_tag[each.value.environment] })
 }

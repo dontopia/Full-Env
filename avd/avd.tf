@@ -28,7 +28,7 @@ resource "azurerm_virtual_desktop_host_pool" "HostPools" {
   custom_rdp_properties            = each.value.custom_rdp_properties
   public_network_access            = each.value.public_network_access
 
-  tags = merge(local.tags, { environment = each.key })
+  tags = merge(local.tags, { Environment = local.environment_tag[each.key] })
 }
 
 resource "azurerm_virtual_desktop_application_group" "desktop" {
@@ -43,7 +43,7 @@ resource "azurerm_virtual_desktop_application_group" "desktop" {
   friendly_name = upper("${var.workload} ${each.key} desktop")
   description   = "${upper(each.key)} desktop application group"
 
-  tags = merge(local.tags, { environment = each.key })
+  tags = merge(local.tags, { Environment = local.environment_tag[each.key] })
 }
 
 resource "azurerm_virtual_desktop_workspace" "this" {
@@ -56,7 +56,7 @@ resource "azurerm_virtual_desktop_workspace" "this" {
   friendly_name = upper("${var.workload} ${each.key} workspace")
   description   = "${upper(each.key)} Azure Virtual Desktop workspace"
 
-  tags = merge(local.tags, { environment = each.key })
+  tags = merge(local.tags, { Environment = local.environment_tag[each.key] })
 }
 
 resource "azurerm_virtual_desktop_workspace_application_group_association" "this" {
@@ -123,7 +123,7 @@ resource "azurerm_virtual_desktop_scaling_plan" "this" {
     scaling_plan_enabled = true
   }
 
-  tags = merge(local.tags, { environment = each.key })
+  tags = merge(local.tags, { Environment = local.environment_tag[each.key] })
 
   depends_on = [azurerm_role_assignment.scaling_plan_power_management]
 }

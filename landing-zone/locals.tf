@@ -10,11 +10,20 @@ locals {
   # CAF pattern: <resource-type>-<workload/role>-<environment>-<region>-<instance>
   name_suffix = "${var.environment}-${local.location_short}-${var.instance}"
 
+  # CAF environment tag values (DR is upper case).
+  environment_tag = {
+    prod   = "prod"
+    test   = "test"
+    dev    = "dev"
+    dr     = "DR"
+    shared = "shared"
+  }
+
   tags = merge({
-    workload    = var.workload
-    environment = var.environment
-    managed_by  = "terraform"
-    module      = "landing-zone"
+    Environment = local.environment_tag[var.environment]
+    Owner       = "Donny"
+    Criticality = "Medium"
+    Application = "Landing Zone"
   }, var.tags)
 
   # One resource group per network role; the hub lives in 'connectivity'.

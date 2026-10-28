@@ -54,7 +54,7 @@ resource "azurerm_storage_account" "fslogix" {
     }
   }
 
-  tags = merge(local.tags, { environment = each.key })
+  tags = merge(local.tags, { Environment = local.environment_tag[each.key] })
 
   lifecycle {
     precondition {

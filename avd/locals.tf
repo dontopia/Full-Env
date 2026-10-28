@@ -9,9 +9,17 @@ locals {
 
   location_short = lookup(local.region_short_names, var.location, var.location)
 
+  # CAF environment tag values (DR is upper case). Environment is set per resource;
+  # Owner and Criticality are inherited from the landing zone tags.
+  environment_tag = {
+    prod   = "prod"
+    test   = "test"
+    dr     = "DR"
+    shared = "shared"
+  }
+
   tags = merge(local.lz.tags, {
-    workload = var.workload
-    module   = "avd"
+    Application = "AVD"
   }, var.tags)
 
   # -------------------------------------------------------------------------
