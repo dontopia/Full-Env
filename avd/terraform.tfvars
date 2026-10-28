@@ -19,35 +19,35 @@ dns_servers = null
 
 avd_vnets = {
   prod = {
-    address_space = ["10.30.0.0/16"]
+    address_space = ["10.15.0.0/16"]
     subnets = {
       session-hosts = {
-        address_prefixes = ["10.30.0.0/22"]
+        address_prefixes = ["10.15.0.0/22"]
       }
       private-endpoints = {
-        address_prefixes = ["10.30.4.0/24"]
+        address_prefixes = ["10.15.4.0/24"]
       }
     }
   }
   test = {
-    address_space = ["10.31.0.0/16"]
+    address_space = ["10.16.0.0/16"]
     subnets = {
       session-hosts = {
-        address_prefixes = ["10.31.0.0/22"]
+        address_prefixes = ["10.16.0.0/22"]
       }
       private-endpoints = {
-        address_prefixes = ["10.31.4.0/24"]
+        address_prefixes = ["10.16.4.0/24"]
       }
     }
   }
   dr = {
-    address_space = ["10.32.0.0/16"]
+    address_space = ["10.17.0.0/16"]
     subnets = {
       session-hosts = {
-        address_prefixes = ["10.32.0.0/22"]
+        address_prefixes = ["10.17.0.0/22"]
       }
       private-endpoints = {
-        address_prefixes = ["10.32.4.0/24"]
+        address_prefixes = ["10.17.4.0/24"]
       }
     }
   }
