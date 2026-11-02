@@ -1,4 +1,4 @@
-subscription_id = "00000000-0000-0000-0000-000000000000" # replace with your subscription ID
+subscription_id = "03b4aea0-a632-451b-9c4e-11eaf6eba890" # replace with your subscription ID
 
 workload    = "lz"
 environment = "prod"
