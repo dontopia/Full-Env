@@ -177,13 +177,13 @@ variable "compute_gallery_description" {
 variable "fslogix_storage_replication_type" {
   description = "Default replication type of the Standard FSLogix storage accounts (LRS, ZRS, GRS, ...). Override per environment with host_pools.<env>.fslogix_replication_type (for example LRS in regions without availability zones such as ukwest)."
   type        = string
-  default     = "ZRS"
+  default     = "LRS"
 }
 
 variable "fslogix_share_quota_gb" {
   description = "Quota in GB of each FSLogix profile file share (Standard accounts: 1-5120, or up to 102400 with large file shares)."
   type        = number
-  default     = 1024
+  default     = 200
 }
 
 variable "fslogix_share_access_tier" {

@@ -114,8 +114,8 @@ scaling_plan_create_role_assignment = true
 
 compute_gallery_description = "Azure Virtual Desktop session host images"
 
-fslogix_storage_replication_type = "ZRS"
-fslogix_share_quota_gb           = 1024
+fslogix_storage_replication_type = "LRS"
+fslogix_share_quota_gb           = 200
 fslogix_share_access_tier        = "TransactionOptimized"
 fslogix_network_default_action   = "Deny"
 fslogix_allowed_ip_ranges        = []

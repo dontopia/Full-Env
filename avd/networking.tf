@@ -7,7 +7,6 @@ resource "azurerm_virtual_network" "avd" {
   resource_group_name = azurerm_resource_group.this["network"].name
   address_space       = each.value.address_space
   dns_servers         = length(local.dns_servers) > 0 ? local.dns_servers : null
-  tags                = merge(local.tags, { Environment = local.environment_tag[each.key] })
 }
 
 resource "azurerm_subnet" "avd" {
@@ -32,7 +31,6 @@ resource "azurerm_network_security_group" "avd" {
   name                = each.value.nsg_name
   location            = local.env_location[each.value.env]
   resource_group_name = azurerm_resource_group.this["network"].name
-  tags                = merge(local.tags, { Environment = local.environment_tag[each.value.env] })
 }
 
 resource "azurerm_subnet_network_security_group_association" "avd" {
