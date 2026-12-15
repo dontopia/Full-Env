@@ -1,12 +1,12 @@
 resource "azurerm_user_assigned_identity" "aib" {
   name                = "id-avd-aib"
-  resource_group_name = rg-avd-images-shared-uks-001
-  location            = location-uks-001
+  resource_group_name = azurerm_resource_group.this["images"].name
+  location            = var.location
 }
 
 resource "azurerm_role_definition" "aib" {
   name  = "AVD Image Builder - Image Creation"
-  scope = rg-avd-images-shared-uks-001
+  scope = azurerm_resource_group.this["images"].id
 
   permissions {
     actions = [
@@ -20,11 +20,11 @@ resource "azurerm_role_definition" "aib" {
     ]
   }
 
-  assignable_scopes = [rg-avd-images-shared-uks-001]
+  assignable_scopes = [azurerm_resource_group.this["images"].id]
 }
 
 resource "azurerm_role_assignment" "aib" {
-  scope              = rg-avd-images-shared-uks-001
+  scope              = azurerm_resource_group.this["images"].id
   role_definition_id = azurerm_role_definition.aib.role_definition_resource_id
   principal_id       = azurerm_user_assigned_identity.aib.principal_id
   principal_type     = "ServicePrincipal"
@@ -33,15 +33,15 @@ resource "azurerm_role_assignment" "aib" {
 
 resource "azurerm_shared_image_gallery" "avd" {
   name                = "galAvdImages"
-  resource_group_name = rg-avd-images-shared-uks-001
-  location            = location-uks-001
+  resource_group_name = azurerm_resource_group.this["images"].name
+  location            = var.location
 }
 
 resource "azurerm_shared_image" "win11_avd" {
   name                     = "win11-avd-m365"
   gallery_name             = azurerm_shared_image_gallery.avd.name
-  resource_group_name      = rg-avd-images-shared-uks-001
-  location                 = location-uks-001
+  resource_group_name      = azurerm_resource_group.this["images"].name
+  location                 = var.location
   os_type                  = "Windows"
   hyper_v_generation       = "V2"
   trusted_launch_supported = true
@@ -52,3 +52,30 @@ resource "azurerm_shared_image" "win11_avd" {
     sku       = "m365-multisession"
   }
 }
+
+resource "azurerm_storage_account" "aib" {
+  name                = "st${var.workload}aib${local.location_short}${random_string.storage_suffix.result}"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.this["profiles"].name
+
+  account_kind             = "StorageV2"
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+
+  shared_access_key_enabled       = false
+  default_to_oauth_authentication = true
+  min_tls_version                 = "TLS1_2"
+  https_traffic_only_enabled      = true
+  allow_nested_items_to_be_public = false
+
+  tags = merge(local.tags, { Environment = local.environment_tag["shared"] })
+}
+
+resource "azurerm_role_assignment" "aib_storage_blob_reader" {
+  scope                = azurerm_storage_account.aib.id
+  role_definition_name = "Storage Blob Data Reader"
+  principal_id         = azurerm_user_assigned_identity.aib.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+
