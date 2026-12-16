@@ -1,3 +1,6 @@
+#  Old resources, kept in for reference
+
+/*
 resource "azurerm_user_assigned_identity" "aib" {
   name                = "id-avd-aib"
   resource_group_name = azurerm_resource_group.this["images"].name
@@ -79,3 +82,4 @@ resource "azurerm_role_assignment" "aib_storage_blob_reader" {
 }
 
 
+*/
