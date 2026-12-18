@@ -63,6 +63,11 @@ output "log_analytics_workspace_name" {
   value       = azurerm_log_analytics_workspace.log_analytics_workspace.name
 }
 
+output "data_collection_rule_ids" {
+  description = "AVD Insights data collection rule IDs keyed by environment (associate with session host VMs)."
+  value       = { for k, v in azurerm_monitor_data_collection_rule.insights : k => v.id }
+}
+
 output "fslogix_storage_account_ids" {
   description = "FSLogix storage account IDs keyed by environment."
   value       = { for k, v in azurerm_storage_account.fslogix : k => v.id }

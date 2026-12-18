@@ -110,6 +110,7 @@ locals {
   compute_gallery_name = "gal_${var.workload}_${replace(local.shared_suffix, "-", "_")}"
 
   log_analytics_workspace_name = "log-${var.workload}-${local.shared_suffix}"
+  data_collection_rule_names   = { for k in keys(var.host_pools) : k => "dcr-${var.workload}-${local.env_suffix[k]}" }
 
   # Storage account names are global, 3-24 lowercase alphanumerics.
   fslogix_storage_account_names = {
