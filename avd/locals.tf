@@ -57,6 +57,11 @@ locals {
         location    = var.location
         environment = "shared"
       }
+      monitoring = {
+        name        = "rg-${var.workload}-monitoring-${local.shared_suffix}"
+        location    = var.location
+        environment = "shared"
+      }
     },
     {
       for k, v in var.host_pools : k => {
@@ -103,6 +108,8 @@ locals {
 
   # Azure Compute Gallery names allow only alphanumerics, underscores and periods.
   compute_gallery_name = "gal_${var.workload}_${replace(local.shared_suffix, "-", "_")}"
+
+  log_analytics_workspace_name = "log-${var.workload}-${local.shared_suffix}"
 
   # Storage account names are global, 3-24 lowercase alphanumerics.
   fslogix_storage_account_names = {

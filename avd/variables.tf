@@ -172,6 +172,15 @@ variable "compute_gallery_description" {
 }
 
 # ---------------------------------------------------------------------------
+# Monitoring
+# ---------------------------------------------------------------------------
+variable "log_analytics_retention_in_days" {
+  description = "Data retention in days of the Log Analytics workspace."
+  type        = number
+  default     = 30
+}
+
+# ---------------------------------------------------------------------------
 # FSLogix profile storage
 # ---------------------------------------------------------------------------
 variable "fslogix_storage_replication_type" {

@@ -53,6 +53,16 @@ output "compute_gallery_name" {
   value       = azurerm_shared_image_gallery.shared_image_gallery.name
 }
 
+output "log_analytics_workspace_id" {
+  description = "Log Analytics workspace ID."
+  value       = azurerm_log_analytics_workspace.log_analytics_workspace.id
+}
+
+output "log_analytics_workspace_name" {
+  description = "Log Analytics workspace name."
+  value       = azurerm_log_analytics_workspace.log_analytics_workspace.name
+}
+
 output "fslogix_storage_account_ids" {
   description = "FSLogix storage account IDs keyed by environment."
   value       = { for k, v in azurerm_storage_account.fslogix : k => v.id }

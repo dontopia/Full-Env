@@ -114,6 +114,8 @@ scaling_plan_create_role_assignment = true
 
 compute_gallery_description = "Azure Virtual Desktop session host images"
 
+log_analytics_retention_in_days = 30
+
 fslogix_storage_replication_type = "LRS"
 fslogix_share_quota_gb           = 200
 fslogix_share_access_tier        = "TransactionOptimized"
