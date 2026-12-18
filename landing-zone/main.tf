@@ -21,10 +21,15 @@ resource "random_password" "vm_admin" {
   min_special      = 2
 }
 
-resource "azurerm_key_vault" "this" {
+moved {
+  from = azurerm_key_vault.this
+  to   = azurerm_key_vault.key_vault
+}
+
+resource "azurerm_key_vault" "key_vault" {
   name                = local.key_vault_name
   location            = var.location
-  resource_group_name = azurerm_resource_group.this["management"].name
+  resource_group_name = azurerm_resource_group.resource_groups["management"].name
   tenant_id           = data.azurerm_client_config.current.tenant_id
   sku_name            = var.key_vault_sku
 
@@ -40,7 +45,7 @@ resource "azurerm_key_vault" "this" {
     bypass         = "AzureServices"
     ip_rules       = var.key_vault_allowed_ip_ranges
     virtual_network_subnet_ids = [
-      for k, s in azurerm_subnet.this : s.id
+      for k, s in azurerm_subnet.subnets : s.id
       if contains(local.subnets[k].service_endpoints, "Microsoft.KeyVault")
     ]
   }
@@ -57,7 +62,7 @@ resource "azurerm_key_vault" "this" {
 
 # The deploying identity needs data-plane access to write the secrets.
 resource "azurerm_role_assignment" "deployer_key_vault_administrator" {
-  scope                = azurerm_key_vault.this.id
+  scope                = azurerm_key_vault.key_vault.id
   role_definition_name = "Key Vault Administrator"
   principal_id         = data.azurerm_client_config.current.object_id
 }
@@ -65,7 +70,7 @@ resource "azurerm_role_assignment" "deployer_key_vault_administrator" {
 resource "azurerm_role_assignment" "secrets_user" {
   for_each = toset(var.key_vault_secrets_user_principal_ids)
 
-  scope                = azurerm_key_vault.this.id
+  scope                = azurerm_key_vault.key_vault.id
   role_definition_name = "Key Vault Secrets User"
   principal_id         = each.value
 }
@@ -80,7 +85,7 @@ resource "time_sleep" "rbac_propagation" {
 resource "azurerm_key_vault_secret" "vm_admin_username" {
   name         = local.key_vault_secret_names.admin_username
   value        = var.vm_admin_username
-  key_vault_id = azurerm_key_vault.this.id
+  key_vault_id = azurerm_key_vault.key_vault.id
   content_type = "text/plain"
   tags         = local.tags
 
@@ -90,7 +95,7 @@ resource "azurerm_key_vault_secret" "vm_admin_username" {
 resource "azurerm_key_vault_secret" "vm_admin_password" {
   name         = local.key_vault_secret_names.admin_password
   value        = random_password.vm_admin.result
-  key_vault_id = azurerm_key_vault.this.id
+  key_vault_id = azurerm_key_vault.key_vault.id
   content_type = "text/plain"
   tags         = local.tags
 
