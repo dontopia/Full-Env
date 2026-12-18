@@ -1,6 +1,6 @@
 output "resource_group_names" {
   description = "AVD resource group names keyed by purpose (prod, test, dr, network, images, profiles)."
-  value       = { for k, v in azurerm_resource_group.this : k => v.name }
+  value       = { for k, v in azurerm_resource_group.resource_groups : k => v.name }
 }
 
 output "avd_vnet_ids" {
@@ -20,17 +20,17 @@ output "session_host_subnet_ids" {
 
 output "host_pool_ids" {
   description = "Host pool IDs keyed by environment."
-  value       = { for k, v in azurerm_virtual_desktop_host_pool.HostPools : k => v.id }
+  value       = { for k, v in azurerm_virtual_desktop_host_pool.host_pools : k => v.id }
 }
 
 output "host_pool_names" {
   description = "Host pool names keyed by environment."
-  value       = { for k, v in azurerm_virtual_desktop_host_pool.HostPools : k => v.name }
+  value       = { for k, v in azurerm_virtual_desktop_host_pool.host_pools : k => v.name }
 }
 
 output "workspace_ids" {
   description = "Workspace IDs keyed by environment."
-  value       = { for k, v in azurerm_virtual_desktop_workspace.this : k => v.id }
+  value       = { for k, v in azurerm_virtual_desktop_workspace.workspaces : k => v.id }
 }
 
 output "application_group_ids" {
@@ -40,17 +40,17 @@ output "application_group_ids" {
 
 output "scaling_plan_ids" {
   description = "Scaling plan IDs keyed by environment."
-  value       = { for k, v in azurerm_virtual_desktop_scaling_plan.this : k => v.id }
+  value       = { for k, v in azurerm_virtual_desktop_scaling_plan.scaling_plans : k => v.id }
 }
 
 output "compute_gallery_id" {
   description = "Azure Compute Gallery ID."
-  value       = azurerm_shared_image_gallery.this.id
+  value       = azurerm_shared_image_gallery.shared_image_gallery.id
 }
 
 output "compute_gallery_name" {
   description = "Azure Compute Gallery name."
-  value       = azurerm_shared_image_gallery.this.name
+  value       = azurerm_shared_image_gallery.shared_image_gallery.name
 }
 
 output "fslogix_storage_account_ids" {

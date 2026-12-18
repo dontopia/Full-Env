@@ -15,7 +15,7 @@ resource "azurerm_storage_account" "fslogix" {
 
   name                = local.fslogix_storage_account_names[each.key]
   location            = local.env_location[each.key]
-  resource_group_name = azurerm_resource_group.this["profiles"].name
+  resource_group_name = azurerm_resource_group.resource_groups["profiles"].name
 
   account_kind             = "StorageV2"
   account_tier             = "Standard"

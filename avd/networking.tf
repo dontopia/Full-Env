@@ -4,7 +4,7 @@ resource "azurerm_virtual_network" "avd" {
 
   name                = local.vnet_names[each.key]
   location            = local.env_location[each.key]
-  resource_group_name = azurerm_resource_group.this["network"].name
+  resource_group_name = azurerm_resource_group.resource_groups["network"].name
   address_space       = each.value.address_space
   dns_servers         = length(local.dns_servers) > 0 ? local.dns_servers : null
 }
@@ -13,7 +13,7 @@ resource "azurerm_subnet" "avd" {
   for_each = local.subnets
 
   name                 = each.value.name
-  resource_group_name  = azurerm_resource_group.this["network"].name
+  resource_group_name  = azurerm_resource_group.resource_groups["network"].name
   virtual_network_name = azurerm_virtual_network.avd[each.value.env].name
   address_prefixes     = each.value.address_prefixes
 
@@ -30,7 +30,7 @@ resource "azurerm_network_security_group" "avd" {
 
   name                = each.value.nsg_name
   location            = local.env_location[each.value.env]
-  resource_group_name = azurerm_resource_group.this["network"].name
+  resource_group_name = azurerm_resource_group.resource_groups["network"].name
 }
 
 resource "azurerm_subnet_network_security_group_association" "avd" {
@@ -58,7 +58,7 @@ resource "azurerm_virtual_network_peering" "avd_to_hub" {
   for_each = var.avd_vnets
 
   name                         = local.avd_peering_names[each.key]
-  resource_group_name          = azurerm_resource_group.this["network"].name
+  resource_group_name          = azurerm_resource_group.resource_groups["network"].name
   virtual_network_name         = azurerm_virtual_network.avd[each.key].name
   remote_virtual_network_id    = local.lz.hub_vnet_id
   allow_virtual_network_access = true
